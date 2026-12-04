@@ -1,0 +1,54 @@
+{
+  "pricePerCan": 3.50,
+  "fluidOunces": 12,
+  "products": [
+    {
+      "slug": "crimson",
+      "name": "Crimson Hibiscus",
+      "description": "Tart raspberry crashes into floral hibiscus over fine, champagne-like bubbles. Bright, dry, and unapologetically red.",
+      "notes": ["Raspberry", "Hibiscus", "Dry finish"],
+      "deep": "#6d0a18", "base": "#a31621", "accent": "#f3ede4",
+      "props": "raspberries and hibiscus petals"
+    },
+    {
+      "slug": "yuzu",
+      "name": "Yuzu Sunrise",
+      "description": "Japanese yuzu and blood orange over a whisper of sea salt. The first-light flavour — sharp, sunny, electric.",
+      "notes": ["Yuzu", "Blood orange", "Sea salt"],
+      "deep": "#8a3a00", "base": "#e86a17", "accent": "#3a1c00",
+      "props": "citrus slices and yuzu halves"
+    },
+    {
+      "slug": "emerald",
+      "name": "Emerald Grove",
+      "description": "Cold-pressed cucumber, garden mint and lime leaf. Like stepping into shade on a hot day.",
+      "notes": ["Cucumber", "Mint", "Lime leaf"],
+      "deep": "#07392a", "base": "#0e7a4f", "accent": "#eef7ee",
+      "props": "mint leaves and cucumber ribbons"
+    },
+    {
+      "slug": "violet",
+      "name": "Violet Dusk",
+      "description": "Crushed blackberry folded through lavender and vanilla bean. Soft focus in a can.",
+      "notes": ["Blackberry", "Lavender", "Vanilla"],
+      "deep": "#2a1454", "base": "#5b2ea6", "accent": "#d9c8ff",
+      "props": "blackberries and lavender sprigs"
+    },
+    {
+      "slug": "golden",
+      "name": "Golden Peach",
+      "description": "Sun-ripe peach warmed with fresh ginger and a squeeze of lemon. Golden hour, carbonated.",
+      "notes": ["Peach", "Ginger", "Lemon"],
+      "deep": "#7a4a00", "base": "#d98e04", "accent": "#40260a",
+      "props": "peach slices and ginger pieces"
+    },
+    {
+      "slug": "azure",
+      "name": "Azure Berry",
+      "description": "Wild blueberry and butterfly pea flower with a cool coconut finish. Deep blue, deeply calm.",
+      "notes": ["Blueberry", "Butterfly pea", "Coconut"],
+      "deep": "#0a2c52", "base": "#1463a8", "accent": "#dceeff",
+      "props": "blueberries and butterfly pea flowers"
+    }
+  ]
+}
