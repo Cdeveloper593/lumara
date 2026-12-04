@@ -1,0 +1,183 @@
+import collection from "@/data/collection.json";
+
+const { products } = collection;
+const last = products.length - 1;
+const lineOffsets = [0, 0.025, 0.055, 0.095, 0.12, 0.14];
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+const range = (value: number, start: number, end: number) => clamp((value - start) / (end - start));
+const smooth = (value: number) => value * value * (3 - 2 * value);
+const easeOutBack = (value: number) => 1 + 2.70158 * (value - 1) ** 3 + 1.70158 * (value - 1) ** 2;
+const translate = (dx: number, dy: number) => `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+
+function lerpHex(from: string, to: string, amount: number) {
+  const start = parseInt(from.slice(1), 16);
+  const end = parseInt(to.slice(1), 16);
+  let result = 0;
+  for (const shift of [16, 8, 0]) {
+    const channel = (start >> shift) & 255;
+    result |= Math.round(channel + (((end >> shift) & 255) - channel) * amount) << shift;
+  }
+  return `#${result.toString(16).padStart(6, "0")}`;
+}
+
+function getLayer(panel: HTMLElement) {
+  return {
+    panel,
+    word: panel.querySelector<HTMLElement>("[data-word]")!,
+    can: panel.querySelector<HTMLElement>("[data-can]")!,
+    copy: panel.querySelector<HTMLElement>("[data-copy]")!,
+    lines: Array.from(panel.querySelectorAll<HTMLElement>("[data-line]")),
+  };
+}
+
+function paintLayer(layer: ReturnType<typeof getLayer>, incoming: boolean, phase: number, width: number, height: number) {
+  const blend = smooth(phase);
+  const drift = incoming ? 1 - blend : -blend;
+  const dx = drift * Math.min(40, width * 0.035);
+  const dy = drift * Math.min(40, height * 0.045);
+  layer.word.style.transform = translate(dx * 0.4, dy * 0.4);
+  layer.word.style.opacity = String(0.075 * (incoming ? blend : 1 - blend));
+  layer.copy.style.transform = translate(dx * 1.15, dy * 1.15);
+
+  const entry = range(phase, 0.22, 1);
+  const travel = incoming ? 1 - easeOutBack(entry) : -blend;
+  const slideX = travel * Math.min(86, width * 0.08);
+  const slideY = travel * Math.min(incoming ? 200 : 92, height * (incoming ? 0.25 : 0.12));
+  const scale = 1 - (incoming ? 0.045 * travel : 0.08 * blend);
+  layer.can.style.transform = `${translate(dx + slideX, dy + slideY)} rotate(${(8 * travel).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+  layer.can.style.opacity = String(incoming ? smooth(range(phase, 0.28, 0.78)) : 1 - smooth(range(phase, 0.09, 0.74)));
+
+  layer.lines.forEach((line, index) => {
+    const offset = lineOffsets[Math.min(index, lineOffsets.length - 1)];
+    const visible = incoming
+      ? smooth(range(phase, 0.39 + offset, 0.84 + offset))
+      : 1 - smooth(range(phase, 0.015 + offset, 0.42 + offset));
+    line.style.opacity = String(visible);
+    line.style.transform = translate(0, (incoming ? 18 : -12) * (1 - visible));
+  });
+}
+
+export function attachTimeline(track: HTMLElement) {
+  const stage = track.querySelector<HTMLElement>("[data-stage]")!;
+  const field = track.querySelector<HTMLElement>("[data-field]")!;
+  const counter = track.querySelector<HTMLElement>("[data-index]")!;
+  const hint = track.querySelector<HTMLElement>("[data-hint]")!;
+  const dots = Array.from(track.querySelectorAll<HTMLAnchorElement>("[data-dot]"));
+  const markers = Array.from(track.querySelectorAll<HTMLElement>("[data-marker]"));
+  const layers = Array.from(track.querySelectorAll<HTMLElement>("[data-panel]"), getLayer);
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let active = -1;
+  let previous = NaN;
+  let request = 0;
+  let needsMeasure = true;
+  let top = 0;
+  let distance = 1;
+  let width = 0;
+  let height = 0;
+  let stops: number[] = [];
+
+  function measure() {
+    top = track.getBoundingClientRect().top + window.scrollY;
+    width = stage.clientWidth;
+    height = stage.clientHeight;
+    distance = Math.max(1, track.offsetHeight - height);
+    stops = layers.map(({ panel }) => panel.offsetTop);
+    markers.forEach((marker, index) => {
+      marker.style.top = preference.matches ? `${stops[index]}px` : `${(index / products.length) * 100}%`;
+    });
+    needsMeasure = false;
+    previous = NaN;
+  }
+
+  function paint() {
+    request = 0;
+    if (needsMeasure) measure();
+    const offset = window.scrollY - top;
+    let position = clamp(offset / distance) * last;
+    if (preference.matches) {
+      let chapter = last;
+      while (chapter > 0 && stops[chapter] > offset) chapter--;
+      position = chapter === last ? last : chapter + range(offset, stops[chapter], stops[chapter + 1]);
+    }
+    if (previous === position) return;
+    previous = position;
+
+    const selected = Math.round(position);
+    if (selected !== active) {
+      active = selected;
+      counter.textContent = String(active + 1).padStart(2, "0");
+      hint.hidden = active !== 0;
+      layers.forEach(({ panel }, index) => {
+        panel.toggleAttribute("data-active", index === active);
+        panel.inert = !preference.matches && index !== active;
+        if (index === active) dots[index].setAttribute("aria-current", "step");
+        else dots[index].removeAttribute("aria-current");
+      });
+    }
+    dots.forEach((dot, index) => dot.style.setProperty("--fill", String(clamp(position - index + 1))));
+    if (preference.matches) return;
+
+    const left = Math.floor(position);
+    const right = Math.min(left + 1, last);
+    const local = position - left;
+    const phase = range(local, 0.14, 0.86);
+    field.style.setProperty("--deep", lerpHex(products[left].deep, products[right].deep, local));
+    field.style.setProperty("--base", lerpHex(products[left].base, products[right].base, local));
+    layers.forEach((layer, index) => {
+      const outgoing = index === left && phase < 1;
+      const incoming = index === right && phase > 0;
+      layer.panel.toggleAttribute("data-visible", outgoing || incoming);
+      if (outgoing || incoming) paintLayer(layer, incoming, phase, width, height);
+    });
+  }
+
+  function schedule() {
+    if (!request) request = window.requestAnimationFrame(paint);
+  }
+
+  function resize() {
+    needsMeasure = true;
+    schedule();
+  }
+
+  function resetLayers() {
+    layers.forEach(({ panel, word, can, copy, lines }) => {
+      panel.inert = false;
+      panel.removeAttribute("data-visible");
+      panel.removeAttribute("data-active");
+      for (const element of [word, can, copy, ...lines]) {
+        element.style.removeProperty("transform");
+        element.style.removeProperty("opacity");
+      }
+    });
+  }
+
+  function setMode() {
+    window.cancelAnimationFrame(request);
+    resetLayers();
+    track.dataset.mode = preference.matches ? "list" : "scrub";
+    active = -1;
+    needsMeasure = true;
+    paint();
+  }
+
+  setMode();
+  const observer = new ResizeObserver(resize);
+  observer.observe(track);
+  observer.observe(stage);
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", resize);
+  window.addEventListener("pageshow", resize);
+  preference.addEventListener("change", setMode);
+
+  return () => {
+    window.cancelAnimationFrame(request);
+    observer.disconnect();
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("pageshow", resize);
+    preference.removeEventListener("change", setMode);
+    resetLayers();
+    delete track.dataset.mode;
+  };
+}
