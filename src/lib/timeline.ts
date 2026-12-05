@@ -25,7 +25,8 @@ function getLayer(panel: HTMLElement) {
     panel,
     word: panel.querySelector<HTMLElement>("[data-word]")!,
     can: panel.querySelector<HTMLElement>("[data-can]")!,
-    copy: panel.querySelector<HTMLElement>("[data-copy]")!,
+    copyLeft: panel.querySelector<HTMLElement>('[data-copy][data-side="left"]')!,
+    copyRight: panel.querySelector<HTMLElement>('[data-copy][data-side="right"]')!,
     lines: Array.from(panel.querySelectorAll<HTMLElement>("[data-line]")),
   };
 }
@@ -37,7 +38,11 @@ function paintLayer(layer: ReturnType<typeof getLayer>, incoming: boolean, phase
   const dy = drift * Math.min(40, height * 0.045);
   layer.word.style.transform = translate(dx * 0.4, dy * 0.4);
   layer.word.style.opacity = String(0.075 * (incoming ? blend : 1 - blend));
-  layer.copy.style.transform = translate(dx * 1.15, dy * 1.15);
+
+  const settle = incoming ? 1 - blend : blend;
+  const reach = Math.min(56, width * 0.05);
+  layer.copyLeft.style.transform = translate(-settle * reach, dy * 1.15);
+  layer.copyRight.style.transform = translate(settle * reach, dy * 1.15);
 
   const entry = range(phase, 0.22, 1);
   const travel = incoming ? 1 - easeOutBack(entry) : -blend;
@@ -141,11 +146,11 @@ export function attachTimeline(track: HTMLElement) {
   }
 
   function resetLayers() {
-    layers.forEach(({ panel, word, can, copy, lines }) => {
+    layers.forEach(({ panel, word, can, copyLeft, copyRight, lines }) => {
       panel.inert = false;
       panel.removeAttribute("data-visible");
       panel.removeAttribute("data-active");
-      for (const element of [word, can, copy, ...lines]) {
+      for (const element of [word, can, copyLeft, copyRight, ...lines]) {
         element.style.removeProperty("transform");
         element.style.removeProperty("opacity");
       }

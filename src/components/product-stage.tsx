@@ -72,12 +72,16 @@ function ProductPanel({ product, index, onAdd }: { product: Product; index: numb
           {MODELS.has(product.slug) && <CanModel slug={product.slug} index={index} />}
         </div>
       </div>
-      <div className="copy-slot">
-        <div data-copy>
+      <div className="copy-slot copy-slot-left">
+        <div data-copy data-side="left">
           <p data-line className="eyebrow">LUMARA — SPARKLING BOTANICAL SODA</p>
           <h2 className="flavour-title" id={`name-${product.slug}`} aria-label={product.name}>
             <span data-line>{firstWord}</span>{" "}<em data-line>{secondWord}</em>
           </h2>
+        </div>
+      </div>
+      <div className="copy-slot copy-slot-right">
+        <div data-copy data-side="right">
           <p data-line className="description">{product.description}</p>
           <ul data-line className="notes flex flex-wrap gap-1.5 md:gap-2" aria-label="Tasting notes">
             {product.notes.map((note) => <li key={note}>{note}</li>)}
