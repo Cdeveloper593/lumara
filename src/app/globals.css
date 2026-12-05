@@ -5,6 +5,7 @@
   --ink: #352822;
   --rule: rgb(255 247 230 / 0.3);
   --serif: "Times New Roman", Times, Georgia, serif;
+  --display: "Zodiak", Georgia, serif;
   --sans: "Helvetica Neue", Arial, sans-serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --screen: 100vh;
@@ -61,12 +62,12 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .copy-slot { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; }
 .copy-slot-left { left: var(--left); width: min(27vw, 26rem); text-align: left; }
 .copy-slot-right { right: calc(var(--right) + 2.6rem); width: min(24vw, 22rem); }
-.eyebrow, .notes, .price > span, .counter, .scroll-hint, .press-strip > p, .index-label, .demo-credit { font-family: var(--mono); }
+.eyebrow, .notes, .price > span, .scroll-hint, .press-strip > p, .index-label, .demo-credit { font-family: var(--mono); }
 .eyebrow { display: flex; align-items: center; gap: 0.7rem; font-size: clamp(0.625rem, 0.76vw, 0.76rem); font-weight: 500; letter-spacing: 0.13em; }
 .eyebrow::before { content: ""; width: 1.65rem; height: 1px; background: currentColor; opacity: 0.8; }
-.flavour-title { margin: clamp(1.25rem, 2.8vh, 2.25rem) 0 clamp(1.1rem, 2.8vh, 2.1rem) -0.055em; font: 400 clamp(4.5rem, min(8.3vw, 13.4vh), 10rem)/0.84 var(--serif); letter-spacing: -0.065em; }
+.flavour-title { margin: clamp(1.25rem, 2.8vh, 2.25rem) 0 clamp(1.1rem, 2.8vh, 2.1rem) -0.055em; font: 900 clamp(4.5rem, min(8.3vw, 13.4vh), 10rem)/0.84 var(--display); letter-spacing: -0.065em; }
 .flavour-title > * { display: block; }
-.flavour-title em { padding-left: 0.025em; font-weight: 400; }
+.flavour-title em { padding-left: 0.025em; }
 .description { max-width: 37ch; color: var(--paper); font-size: clamp(0.975rem, 1.19vw, 1.2rem); line-height: 1.5; text-wrap: pretty; }
 .product-panel:is([data-flavour="yuzu"], [data-flavour="golden"]) :is(.eyebrow, .description, .notes, .price) { -webkit-text-stroke: 2px var(--deep); paint-order: stroke fill; }
 .notes { margin-top: clamp(0.85rem, 2vh, 1.5rem); }
@@ -89,11 +90,8 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .chrome a { pointer-events: auto; }
 .masthead, .colophon { position: absolute; left: var(--left); right: var(--right); }
 .masthead { top: var(--inset-top); padding-bottom: clamp(0.75rem, 1.75vh, 1.45rem); border-bottom: 1px solid var(--rule); }
-.wordmark, .footer-brand { font: 600 clamp(1.75rem, 2.35vw, 2.65rem)/1 var(--serif); letter-spacing: -0.055em; gap: 0.3em; }
+.wordmark, .footer-brand { font: 900 clamp(1.75rem, 2.35vw, 2.65rem)/1 var(--display); letter-spacing: -0.055em; gap: 0.3em; }
 .sun-mark { flex: none; display: inline-block; width: 0.94em; aspect-ratio: 1; background: currentColor; mask: url("/lumara-sun.svg") center / contain no-repeat; }
-.counter { gap: 0.65rem; font-size: 0.71rem; line-height: 1; letter-spacing: 0.07em; font-variant-numeric: tabular-nums; }
-.counter [data-index] { font: 400 clamp(1.55rem, 2.1vw, 2.15rem)/1 var(--serif); letter-spacing: -0.04em; }
-.counter-slash { opacity: 0.65; }
 .dot-rail { --dot-step: 30px; position: absolute; top: 50%; right: calc(var(--right) - 16px); transform: translateY(-50%); }
 .dot-rail a { position: relative; display: grid; width: var(--tap-size); height: var(--dot-step); place-items: center; border-radius: 999px; }
 .dot-rail a:focus-visible { outline-offset: -3px; background: var(--ink); }
@@ -183,7 +181,6 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   :root { --inset-top: max(0.6rem, env(safe-area-inset-top)); --inset-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
   .masthead { padding-bottom: 0.35rem; }
   .wordmark { font-size: 1.45rem; }
-  .counter [data-index] { font-size: 1.35rem; }
   .copy-slot-left { left: var(--left); width: 30vw; }
   .copy-slot-right { right: calc(var(--right) + 2.2rem); width: 28vw; }
   .eyebrow { font-size: 0.56rem; }

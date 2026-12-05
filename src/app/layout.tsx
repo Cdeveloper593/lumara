@@ -12,5 +12,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#6d0a18" };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="en" data-type="product"><body>{children}</body></html>;
+  return (
+    <html lang="en" data-type="product">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@900,700&display=swap" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }

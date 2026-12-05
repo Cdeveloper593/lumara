@@ -11,7 +11,6 @@ const CanModel = dynamic(() => import("./can-model").catch((error: unknown) => {
 }), { ssr: false });
 const MODELS = new Set(["crimson", "yuzu", "emerald"]);
 const { products, pricePerCan, fluidOunces } = collection;
-const total = String(products.length).padStart(2, "0");
 const demoMessage = "Demo only";
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const allowsMotion = () => !window.matchMedia(motionQuery).matches;
@@ -76,10 +75,6 @@ function StageChrome() {
         <a href={`#${products[0].slug}`} className="wordmark inline-flex items-center" aria-label="LUMARA, first flavour">
           <span className="sun-mark" aria-hidden="true" />LUMARA
         </a>
-        <p className="counter flex items-baseline">
-          <span className="sr-only">Flavour </span><span data-index>01</span>
-          <span className="counter-slash" aria-hidden="true">/</span><span className="sr-only"> of </span><span>{total}</span>
-        </p>
       </header>
       <nav ref={rail} className="dot-rail flex flex-col" aria-label="Choose a flavour" onFocus={revealLabels}>
         {products.map((product, index) => (

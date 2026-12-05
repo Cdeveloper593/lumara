@@ -65,7 +65,6 @@ function paintLayer(layer: ReturnType<typeof getLayer>, incoming: boolean, phase
 export function attachTimeline(track: HTMLElement) {
   const stage = track.querySelector<HTMLElement>("[data-stage]")!;
   const field = track.querySelector<HTMLElement>("[data-field]")!;
-  const counter = track.querySelector<HTMLElement>("[data-index]")!;
   const hint = track.querySelector<HTMLElement>("[data-hint]")!;
   const dots = Array.from(track.querySelectorAll<HTMLAnchorElement>("[data-dot]"));
   const markers = Array.from(track.querySelectorAll<HTMLElement>("[data-marker]"));
@@ -110,7 +109,6 @@ export function attachTimeline(track: HTMLElement) {
     const selected = Math.round(position);
     if (selected !== active) {
       active = selected;
-      counter.textContent = String(active + 1).padStart(2, "0");
       hint.hidden = active !== 0;
       layers.forEach(({ panel }, index) => {
         panel.toggleAttribute("data-active", index === active);
