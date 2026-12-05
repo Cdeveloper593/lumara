@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -11,14 +11,6 @@ const modelPaths: Record<string, string> = {
   yuzu: "/models/model-yuzu.glb",
   emerald: "/models/model-emerald.glb",
 };
-const motionQuery = "(prefers-reduced-motion: reduce)";
-const prefersReducedMotion = () => window.matchMedia(motionQuery).matches;
-
-function subscribeToMotion(changed: () => void) {
-  const preference = window.matchMedia(motionQuery);
-  preference.addEventListener("change", changed);
-  return () => preference.removeEventListener("change", changed);
-}
 
 function disposeModel(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>();
@@ -218,13 +210,12 @@ function attachModel(mount: HTMLDivElement, track: HTMLElement, panel: HTMLEleme
 
 export default function CanModel({ slug, index }: { slug: string; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, () => true);
   useEffect(() => {
     const mount = ref.current;
     const track = mount?.closest<HTMLElement>(".collection");
     const panel = mount?.closest<HTMLElement>("[data-panel]");
-    if (!reducedMotion && mount && track && panel) return attachModel(mount, track, panel, modelPaths[slug], index);
-  }, [slug, index, reducedMotion]);
+    if (mount && track && panel) return attachModel(mount, track, panel, modelPaths[slug], index);
+  }, [slug, index]);
 
-  return reducedMotion ? null : <div ref={ref} className="can-model" data-model={slug} aria-hidden="true" />;
+  return <div ref={ref} className="can-model" data-model={slug} aria-hidden="true" />;
 }
