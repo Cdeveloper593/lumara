@@ -10,17 +10,6 @@ const smooth = (value: number) => value * value * (3 - 2 * value);
 const easeOutBack = (value: number) => 1 + 2.70158 * (value - 1) ** 3 + 1.70158 * (value - 1) ** 2;
 const translate = (dx: number, dy: number) => `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
 
-function lerpHex(from: string, to: string, amount: number) {
-  const start = parseInt(from.slice(1), 16);
-  const end = parseInt(to.slice(1), 16);
-  let result = 0;
-  for (const shift of [16, 8, 0]) {
-    const channel = (start >> shift) & 255;
-    result |= Math.round(channel + (((end >> shift) & 255) - channel) * amount) << shift;
-  }
-  return `#${result.toString(16).padStart(6, "0")}`;
-}
-
 function getLayer(panel: HTMLElement) {
   return {
     panel,
@@ -74,8 +63,8 @@ export function attachTimeline(track: HTMLElement) {
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   let baseField = -1;
   let active = -1;
+  let lastFragmentSegment = -1;
   let previous = NaN;
-  let lastEdge = "";
   let request = 0;
   let needsMeasure = true;
   let top = 0;
@@ -100,6 +89,14 @@ export function attachTimeline(track: HTMLElement) {
     const current = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (current) current.replaceWith(next);
     else document.head.appendChild(next);
+  }
+
+  function syncFragment(slug: string) {
+    try {
+      history.replaceState(null, "", `#${slug}`);
+    } catch {
+      // Sandboxed frames can reject replaceState; the tint probe is best-effort.
+    }
   }
 
   function publishChrome() {
@@ -144,6 +141,10 @@ export function attachTimeline(track: HTMLElement) {
     if (selected !== active) {
       active = selected;
       replaceThemeMeta(products[active].deep);
+      document.documentElement.style.backgroundColor = products[active].deep;
+      document.body.style.backgroundColor = products[active].deep;
+      if (lastFragmentSegment !== -1 && lastFragmentSegment !== active) syncFragment(products[active].slug);
+      lastFragmentSegment = active;
       layers.forEach(({ panel }, index) => {
         panel.toggleAttribute("data-active", index === active);
         panel.inert = !preference.matches && index !== active;
@@ -155,7 +156,6 @@ export function attachTimeline(track: HTMLElement) {
     const right = Math.min(left + 1, last);
     const local = position - left;
     const phase = range(local, 0.14, 0.86);
-    const deep = lerpHex(products[left].deep, products[right].deep, local);
     const base = fieldProducts[baseField] === left ? baseField : Math.max(0, fieldProducts.indexOf(left));
     const front = 1 - base;
     assignFieldProduct(base, left);
@@ -167,10 +167,6 @@ export function attachTimeline(track: HTMLElement) {
       baseField = base;
     }
     fieldLayers[front].style.opacity = String(local);
-    if (deep !== lastEdge) {
-      lastEdge = deep;
-      stage.style.setProperty("--edge", deep);
-    }
     layers.forEach((layer, index) => {
       const outgoing = index === left && phase < 1;
       const incoming = index === right && phase > 0;
@@ -221,6 +217,7 @@ export function attachTimeline(track: HTMLElement) {
   }
 
   publishChrome();
+  if (!window.location.hash) syncFragment(products[0].slug);
   setMode();
   const observer = new ResizeObserver(resize);
   observer.observe(track);

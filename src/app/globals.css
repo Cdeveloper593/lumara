@@ -37,17 +37,13 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   background-image: linear-gradient(100deg, rgb(24 4 12 / 0.24), transparent 57%),
     radial-gradient(ellipse 87% 110% at 50% 50%, var(--base) 2%, var(--deep) 96%);
 }
+.colour-layer {
+  background-image: linear-gradient(to bottom, var(--deep) 0 12%, transparent 26%, transparent 74%, var(--deep) 88% 100%),
+    linear-gradient(100deg, rgb(24 4 12 / 0.24), transparent 57%),
+    radial-gradient(ellipse 87% 110% at 50% 50%, var(--base) 2%, var(--deep) 96%);
+}
 .colour-field { display: none; position: absolute; inset: 0; --deep: #6d0a18; --base: #a31621; }
 .colour-layer { position: absolute; inset: 0; }
-.edge-band { display: none; position: absolute; left: 0; right: 0; height: calc(var(--screen) * 0.16); z-index: 1; pointer-events: none; }
-.edge-band-top { top: 0; background: linear-gradient(to bottom, var(--edge, #6d0a18) 0 22%, transparent 100%); }
-.edge-band-bottom { bottom: 0; background: linear-gradient(to top, var(--edge, #6d0a18) 0 22%, transparent 100%); }
-[data-mode="scrub"] .edge-band { display: block; }
-@media (min-width: 1025px) {
-  .edge-band { height: 96px; }
-  .edge-band-top { background: linear-gradient(to bottom, color-mix(in srgb, var(--edge, #6d0a18) 50%, transparent) 0%, color-mix(in srgb, var(--edge, #6d0a18) 28%, transparent) 38%, transparent 100%); }
-  .edge-band-bottom { background: linear-gradient(to top, color-mix(in srgb, var(--edge, #6d0a18) 50%, transparent) 0%, color-mix(in srgb, var(--edge, #6d0a18) 28%, transparent) 38%, transparent 100%); }
-}
 .product-panel { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: var(--screen); overflow: clip; }
 .collection[data-mode="scrub"] { height: calc(var(--screen) * var(--count)); }
 [data-mode="scrub"] .stage { position: sticky; top: 0; height: var(--screen); overflow: clip; }
@@ -133,6 +129,11 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   :root { --edge: clamp(1.2rem, 5.4vw, 2.65rem); --inset-top: max(1.05rem, env(safe-area-inset-top)); --inset-bottom: max(0.85rem, env(safe-area-inset-bottom)); }
   .product-panel, .colour-layer {
     background-image: linear-gradient(0deg, rgb(24 4 12 / 0.26), transparent 59%),
+      radial-gradient(ellipse 112% 82% at 50% 50%, var(--base) 0%, var(--deep) 96%);
+  }
+  .colour-layer {
+    background-image: linear-gradient(to bottom, var(--deep) 0 12%, transparent 26%, transparent 74%, var(--deep) 88% 100%),
+      linear-gradient(0deg, rgb(24 4 12 / 0.26), transparent 59%),
       radial-gradient(ellipse 112% 82% at 50% 50%, var(--base) 0%, var(--deep) 96%);
   }
   .product-panel { height: var(--screen); grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; padding: calc(var(--inset-top) + 2.85rem) var(--right) calc(var(--inset-bottom) + 3.65rem) var(--left); }
