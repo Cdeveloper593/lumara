@@ -1,7 +1,7 @@
 import collection from "@/data/collection.json";
 
 const { products } = collection;
-const CHROME_COLOUR = "#352822";
+const CHROME_COLOUR = products[0].deep;
 const last = products.length - 1;
 const lineOffsets = [0, 0.025, 0.055, 0.095, 0.12, 0.14];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -75,6 +75,7 @@ export function attachTimeline(track: HTMLElement) {
   let baseField = -1;
   let active = -1;
   let previous = NaN;
+  let lastEdge = "";
   let request = 0;
   let needsMeasure = true;
   let top = 0;
@@ -166,7 +167,10 @@ export function attachTimeline(track: HTMLElement) {
       baseField = base;
     }
     fieldLayers[front].style.opacity = String(local);
-    void deep;
+    if (deep !== lastEdge) {
+      lastEdge = deep;
+      stage.style.setProperty("--edge", deep);
+    }
     layers.forEach((layer, index) => {
       const outgoing = index === left && phase < 1;
       const incoming = index === right && phase > 0;

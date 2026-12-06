@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   other: { "page-type": "product", "site-kind": "other" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#352822" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#6d0a18" };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
