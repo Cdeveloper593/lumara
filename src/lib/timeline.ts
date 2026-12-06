@@ -92,6 +92,15 @@ export function attachTimeline(track: HTMLElement) {
     fieldProducts[layerIndex] = productIndex;
   }
 
+  function replaceThemeMeta(colour: string) {
+    const next = document.createElement("meta");
+    next.name = "theme-color";
+    next.content = colour;
+    const current = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (current) current.replaceWith(next);
+    else document.head.appendChild(next);
+  }
+
   function publishChrome() {
     let themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!themeMeta) {
@@ -133,6 +142,7 @@ export function attachTimeline(track: HTMLElement) {
     const selected = Math.round(position);
     if (selected !== active) {
       active = selected;
+      replaceThemeMeta(products[active].deep);
       layers.forEach(({ panel }, index) => {
         panel.toggleAttribute("data-active", index === active);
         panel.inert = !preference.matches && index !== active;

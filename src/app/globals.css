@@ -39,6 +39,10 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 }
 .colour-field { display: none; position: absolute; inset: 0; --deep: #6d0a18; --base: #a31621; }
 .colour-layer { position: absolute; inset: 0; }
+.edge-band { display: none; position: absolute; left: 0; right: 0; height: calc(var(--screen) * 0.16); z-index: 1; pointer-events: none; }
+.edge-band-top { top: 0; background: linear-gradient(to bottom, rgb(53 40 34 / 1) 0%, rgb(53 40 34 / 1) 22%, rgb(53 40 34 / 0) 100%); }
+.edge-band-bottom { bottom: 0; background: linear-gradient(to top, rgb(53 40 34 / 1) 0%, rgb(53 40 34 / 1) 22%, rgb(53 40 34 / 0) 100%); }
+[data-mode="scrub"] .edge-band { display: block; }
 .product-panel { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: var(--screen); overflow: clip; }
 .collection[data-mode="scrub"] { height: calc(var(--screen) * var(--count)); }
 [data-mode="scrub"] .stage { position: sticky; top: 0; height: var(--screen); overflow: clip; }
