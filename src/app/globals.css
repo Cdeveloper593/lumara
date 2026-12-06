@@ -43,6 +43,11 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .edge-band-top { top: 0; background: linear-gradient(to bottom, rgb(53 40 34 / 1) 0%, rgb(53 40 34 / 1) 22%, rgb(53 40 34 / 0) 100%); }
 .edge-band-bottom { bottom: 0; background: linear-gradient(to top, rgb(53 40 34 / 1) 0%, rgb(53 40 34 / 1) 22%, rgb(53 40 34 / 0) 100%); }
 [data-mode="scrub"] .edge-band { display: block; }
+@media (min-width: 1025px) {
+  .edge-band { height: 96px; }
+  .edge-band-top { background: linear-gradient(to bottom, rgb(53 40 34 / 0.5) 0%, rgb(53 40 34 / 0.28) 38%, rgb(53 40 34 / 0) 100%); }
+  .edge-band-bottom { background: linear-gradient(to top, rgb(53 40 34 / 0.5) 0%, rgb(53 40 34 / 0.28) 38%, rgb(53 40 34 / 0) 100%); }
+}
 .product-panel { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: var(--screen); overflow: clip; }
 .collection[data-mode="scrub"] { height: calc(var(--screen) * var(--count)); }
 [data-mode="scrub"] .stage { position: sticky; top: 0; height: var(--screen); overflow: clip; }
