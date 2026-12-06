@@ -66,7 +66,7 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .press-strip > p, .index-label, .demo-credit { font-family: var(--mono); }
 .flavour-title { margin: clamp(1.25rem, 2.8vh, 2.25rem) 0 clamp(1.1rem, 2.8vh, 2.1rem) -0.055em; font: 800 clamp(4.5rem, min(8.3vw, 13.4vh), 10rem)/0.84 var(--display-names); letter-spacing: -0.065em; }
 .flavour-title > * { display: block; }
-.flavour-title em { padding-left: 0.025em; }
+.flavour-title em { padding-left: 0.025em; font-style: normal; }
 .description { max-width: 37ch; color: var(--paper); font-size: clamp(0.975rem, 1.19vw, 1.2rem); line-height: 1.5; text-wrap: pretty; }
 .product-panel:is([data-flavour="yuzu"], [data-flavour="golden"]) :is(.description) { -webkit-text-stroke: 2px var(--deep); paint-order: stroke fill; }
 .purchase { flex-wrap: wrap; gap: clamp(1.1rem, 1.9vw, 2rem); margin-top: clamp(1.3rem, 3.7vh, 2.5rem); }

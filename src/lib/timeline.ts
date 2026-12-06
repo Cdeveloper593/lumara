@@ -77,6 +77,22 @@ export function attachTimeline(track: HTMLElement) {
   let width = 0;
   let height = 0;
   let stops: number[] = [];
+  let lastPublishedColour = "";
+  let themeMeta: HTMLMetaElement | null = null;
+
+  function publishChrome(colour: string) {
+    if (colour === lastPublishedColour) return;
+    lastPublishedColour = colour;
+    themeMeta ??= document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!themeMeta) {
+      themeMeta = document.createElement("meta");
+      themeMeta.name = "theme-color";
+      document.head.appendChild(themeMeta);
+    }
+    themeMeta.content = colour;
+    document.documentElement.style.backgroundColor = colour;
+    document.body.style.backgroundColor = colour;
+  }
 
   function measure() {
     top = track.getBoundingClientRect().top + window.scrollY;
@@ -118,8 +134,10 @@ export function attachTimeline(track: HTMLElement) {
     const right = Math.min(left + 1, last);
     const local = position - left;
     const phase = range(local, 0.14, 0.86);
-    field.style.setProperty("--deep", lerpHex(products[left].deep, products[right].deep, local));
+    const deep = lerpHex(products[left].deep, products[right].deep, local);
+    field.style.setProperty("--deep", deep);
     field.style.setProperty("--base", lerpHex(products[left].base, products[right].base, local));
+    publishChrome(deep);
     layers.forEach((layer, index) => {
       const outgoing = index === left && phase < 1;
       const incoming = index === right && phase > 0;
@@ -153,6 +171,7 @@ export function attachTimeline(track: HTMLElement) {
     window.cancelAnimationFrame(request);
     resetLayers();
     track.dataset.mode = preference.matches ? "list" : "scrub";
+    if (preference.matches) publishChrome(products[0].deep);
     active = -1;
     needsMeasure = true;
     paint();
