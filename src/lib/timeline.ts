@@ -1,6 +1,7 @@
 import collection from "@/data/collection.json";
 
 const { products } = collection;
+const CHROME_COLOUR = "#352822";
 const last = products.length - 1;
 const lineOffsets = [0, 0.025, 0.055, 0.095, 0.12, 0.14];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -81,8 +82,6 @@ export function attachTimeline(track: HTMLElement) {
   let width = 0;
   let height = 0;
   let stops: number[] = [];
-  let lastPublishedColour = "";
-  let themeMeta: HTMLMetaElement | null = null;
 
   function assignFieldProduct(layerIndex: number, productIndex: number) {
     if (fieldProducts[layerIndex] === productIndex) return;
@@ -93,18 +92,16 @@ export function attachTimeline(track: HTMLElement) {
     fieldProducts[layerIndex] = productIndex;
   }
 
-  function publishChrome(colour: string) {
-    if (colour === lastPublishedColour) return;
-    lastPublishedColour = colour;
-    themeMeta ??= document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  function publishChrome() {
+    let themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!themeMeta) {
       themeMeta = document.createElement("meta");
       themeMeta.name = "theme-color";
       document.head.appendChild(themeMeta);
     }
-    themeMeta.content = colour;
-    document.documentElement.style.backgroundColor = colour;
-    document.body.style.backgroundColor = colour;
+    themeMeta.content = CHROME_COLOUR;
+    document.documentElement.style.backgroundColor = CHROME_COLOUR;
+    document.body.style.backgroundColor = CHROME_COLOUR;
   }
 
   function measure() {
@@ -159,7 +156,7 @@ export function attachTimeline(track: HTMLElement) {
       baseField = base;
     }
     fieldLayers[front].style.opacity = String(local);
-    publishChrome(deep);
+    void deep;
     layers.forEach((layer, index) => {
       const outgoing = index === left && phase < 1;
       const incoming = index === right && phase > 0;
@@ -204,12 +201,12 @@ export function attachTimeline(track: HTMLElement) {
     window.cancelAnimationFrame(request);
     resetLayers();
     track.dataset.mode = preference.matches ? "list" : "scrub";
-    if (preference.matches) publishChrome(products[0].deep);
     active = -1;
     needsMeasure = true;
     paint();
   }
 
+  publishChrome();
   setMode();
   const observer = new ResizeObserver(resize);
   observer.observe(track);
