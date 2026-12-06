@@ -65,8 +65,6 @@ function paintLayer(layer: ReturnType<typeof getLayer>, incoming: boolean, phase
 export function attachTimeline(track: HTMLElement) {
   const stage = track.querySelector<HTMLElement>("[data-stage]")!;
   const field = track.querySelector<HTMLElement>("[data-field]")!;
-  const hint = track.querySelector<HTMLElement>("[data-hint]")!;
-  const dots = Array.from(track.querySelectorAll<HTMLAnchorElement>("[data-dot]"));
   const markers = Array.from(track.querySelectorAll<HTMLElement>("[data-marker]"));
   const layers = Array.from(track.querySelectorAll<HTMLElement>("[data-panel]"), getLayer);
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -109,15 +107,11 @@ export function attachTimeline(track: HTMLElement) {
     const selected = Math.round(position);
     if (selected !== active) {
       active = selected;
-      hint.hidden = active !== 0;
       layers.forEach(({ panel }, index) => {
         panel.toggleAttribute("data-active", index === active);
         panel.inert = !preference.matches && index !== active;
-        if (index === active) dots[index].setAttribute("aria-current", "step");
-        else dots[index].removeAttribute("aria-current");
       });
     }
-    dots.forEach((dot, index) => dot.style.setProperty("--fill", String(clamp(position - index + 1))));
     if (preference.matches) return;
 
     const left = Math.floor(position);

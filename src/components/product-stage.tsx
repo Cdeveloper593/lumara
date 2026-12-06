@@ -10,7 +10,7 @@ const CanModel = dynamic(() => import("./can-model").catch((error: unknown) => {
   return { default: () => null };
 }), { ssr: false });
 const MODELS = new Set(["crimson", "yuzu", "emerald"]);
-const { products, pricePerCan, fluidOunces } = collection;
+const { products } = collection;
 const demoMessage = "Demo only";
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const allowsMotion = () => !window.matchMedia(motionQuery).matches;
@@ -58,17 +58,6 @@ function checkImage(image: HTMLImageElement | null) {
 }
 
 function StageChrome() {
-  const rail = useRef<HTMLElement>(null);
-  const revealLabels = () => rail.current?.removeAttribute("data-labels-dismissed");
-  useEffect(() => {
-    function dismissLabels(event: KeyboardEvent) {
-      if (event.key === "Escape" && rail.current?.matches(":hover, :focus-within")) {
-        rail.current.setAttribute("data-labels-dismissed", "");
-      }
-    }
-    document.addEventListener("keydown", dismissLabels);
-    return () => document.removeEventListener("keydown", dismissLabels);
-  }, []);
   return (
     <div className="chrome">
       <header className="masthead flex items-center justify-between">
@@ -76,24 +65,9 @@ function StageChrome() {
           <span className="sun-mark" aria-hidden="true" />LUMARA
         </a>
       </header>
-      <nav ref={rail} className="dot-rail flex flex-col" aria-label="Choose a flavour" onFocus={revealLabels}>
-        {products.map((product, index) => (
-          <a key={product.slug} data-dot href={`#${product.slug}`} aria-label={product.name} aria-current={index === 0 ? "step" : undefined} onPointerEnter={revealLabels}>
-            <span className="dot-label" aria-hidden="true">{product.name}</span>
-            <span className="dot-ring" aria-hidden="true"><span /></span>
-          </a>
-        ))}
-      </nav>
       <div className="colophon flex items-end justify-between">
-        <a data-hint className="scroll-hint" href={`#${products[1].slug}`} aria-label={`Scroll to explore ${products[1].name}`}>
-          <svg viewBox="0 0 16 24" fill="none" aria-hidden="true"><path d="M8 2v19m-5.5-6 5.5 6 5.5-6" stroke="currentColor" strokeWidth="1.2" /></svg>
-          <span>Scroll<span className="hidden sm:inline"> to explore</span></span>
-        </a>
         <div className="press-strip ml-auto text-right">
           <p>© LUMARA — DEMO</p>
-          <div className="press-names flex items-baseline justify-end">
-            <b>FIZZ WEEKLY</b><span>·</span><b>SODA JOURNAL</b><span>·</span><b>THE DAILY POUR</b>
-          </div>
         </div>
       </div>
     </div>
@@ -119,7 +93,6 @@ function ProductPanel({ product, index, modelsEnabled, onAdd }: {
       </div>
       <div className="copy-slot copy-slot-left">
         <div data-copy data-side="left">
-          <p data-line className="eyebrow">LUMARA — SPARKLING BOTANICAL SODA</p>
           <h2 className="flavour-title" id={`name-${product.slug}`} aria-label={product.name} tabIndex={-1}>
             <span data-line>{firstWord}</span>{" "}<em data-line>{secondWord}</em>
           </h2>
@@ -128,14 +101,7 @@ function ProductPanel({ product, index, modelsEnabled, onAdd }: {
       <div className="copy-slot copy-slot-right">
         <div data-copy data-side="right">
           <p data-line className="description">{product.description}</p>
-          <ul data-line className="notes flex flex-wrap gap-1.5 md:gap-2" aria-label="Tasting notes">
-            {product.notes.map((note) => <li key={note}>{note}</li>)}
-          </ul>
           <div data-line className="purchase flex items-center">
-            <div className="price">
-              <p>${pricePerCan.toFixed(2)} <small>/ can</small></p>
-              <span>{fluidOunces} fl oz</span>
-            </div>
             <button type="button" className="case-button inline-flex items-center justify-between" aria-label={`Add to case: ${product.name}`} onClick={onAdd}>
               Add to case <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.3" /></svg>
             </button>
