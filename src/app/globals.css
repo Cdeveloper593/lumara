@@ -87,10 +87,10 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 [data-mode="scrub"] .chrome { position: absolute; inset: 0; height: auto; margin: 0; }
 .chrome a { pointer-events: auto; }
 .masthead, .colophon { position: absolute; left: var(--left); right: var(--right); }
-.masthead { top: var(--inset-top); padding-bottom: clamp(0.75rem, 1.75vh, 1.45rem); border-bottom: 1px solid var(--rule); }
+.masthead { top: var(--inset-top); padding-bottom: clamp(0.75rem, 1.75vh, 1.45rem); }
 .wordmark, .footer-brand { font: 900 clamp(1.75rem, 2.35vw, 2.65rem)/1 var(--display); letter-spacing: -0.055em; gap: 0.3em; }
 .sun-mark { flex: none; display: inline-block; width: 0.94em; aspect-ratio: 1; background: currentColor; mask: url("/lumara-sun.svg") center / contain no-repeat; }
-.colophon { bottom: var(--inset-bottom); border-top: 1px solid var(--rule); padding-top: clamp(0.65rem, 1.5vh, 1.2rem); }
+.colophon { bottom: var(--inset-bottom); padding-top: clamp(0.65rem, 1.5vh, 1.2rem); }
 .press-strip > p { font-size: 0.62rem; letter-spacing: 0.12em; opacity: 0.8; }
 .demo-toast { position: fixed; z-index: 10; bottom: calc(var(--inset-bottom) + 3.6rem); left: 50%; translate: -50% 0; padding: 0.65rem 1.15rem; background: var(--ink); border: 1px solid var(--rule); border-radius: var(--label-radius); color: var(--paper); font: 0.85rem var(--sans); pointer-events: none; opacity: 0; transition: opacity 100ms linear; }
 .demo-toast[data-open] { opacity: 1; }
