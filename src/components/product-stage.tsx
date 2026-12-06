@@ -9,7 +9,7 @@ const CanModel = dynamic(() => import("./can-model").catch((error: unknown) => {
   console.error("[LUMARA] Cannot load the 3D viewer. Keeping the PNG posters.", error);
   return { default: () => null };
 }), { ssr: false });
-const MODELS = new Set(["crimson", "yuzu", "emerald"]);
+const MODELS = new Set(["crimson", "yuzu", "emerald", "violet", "golden", "azure"]);
 const { products } = collection;
 const demoMessage = "Demo only";
 const motionQuery = "(prefers-reduced-motion: reduce)";

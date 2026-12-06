@@ -10,6 +10,9 @@ const modelPaths: Record<string, string> = {
   crimson: "/models/model-crimson.glb",
   yuzu: "/models/model-yuzu.glb",
   emerald: "/models/model-emerald.glb",
+  violet: "/models/model-violet.glb",
+  golden: "/models/model-golden.glb",
+  azure: "/models/model-azure.glb",
 };
 
 function disposeModel(root: THREE.Object3D) {
