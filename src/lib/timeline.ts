@@ -60,6 +60,7 @@ export function attachTimeline(track: HTMLElement) {
   const fieldProducts = [-1, -1];
   const markers = Array.from(track.querySelectorAll<HTMLElement>("[data-marker]"));
   const layers = Array.from(track.querySelectorAll<HTMLElement>("[data-panel]"), getLayer);
+  const edgeStrips = Array.from(track.querySelectorAll<HTMLElement>("[data-edge-strip]"));
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   let baseField = -1;
   let active = -1;
@@ -97,6 +98,11 @@ export function attachTimeline(track: HTMLElement) {
     } catch {
       // Sandboxed frames can reject replaceState; the tint probe is best-effort.
     }
+  }
+
+  function syncSegmentExtras(index: number) {
+    document.title = `LUMARA — ${products[index].name}`;
+    for (const strip of edgeStrips) strip.style.backgroundColor = products[index].deep;
   }
 
   function publishChrome() {
@@ -143,6 +149,7 @@ export function attachTimeline(track: HTMLElement) {
       replaceThemeMeta(products[active].deep);
       document.documentElement.style.backgroundColor = products[active].deep;
       document.body.style.backgroundColor = products[active].deep;
+      syncSegmentExtras(active);
       if (lastFragmentSegment !== -1 && lastFragmentSegment !== active) syncFragment(products[active].slug);
       lastFragmentSegment = active;
       layers.forEach(({ panel }, index) => {
@@ -217,6 +224,7 @@ export function attachTimeline(track: HTMLElement) {
   }
 
   publishChrome();
+  syncSegmentExtras(0);
   if (!window.location.hash) syncFragment(products[0].slug);
   setMode();
   const observer = new ResizeObserver(resize);

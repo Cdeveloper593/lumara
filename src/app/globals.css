@@ -48,6 +48,10 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .collection[data-mode="scrub"] { height: calc(var(--screen) * var(--count)); }
 [data-mode="scrub"] .stage { position: sticky; top: 0; height: var(--screen); overflow: clip; }
 [data-mode="scrub"] .colour-field { display: block; }
+.edge-strip { display: none; position: fixed; left: 0; right: 0; height: 6px; z-index: 2; pointer-events: none; background-color: #6d0a18; }
+.edge-strip-top { top: 0; }
+.edge-strip-bottom { bottom: 0; }
+[data-mode="scrub"] .edge-strip { display: block; }
 [data-mode="scrub"] .product-panel { position: absolute; inset: 0; min-height: 0; isolation: auto; background: none; visibility: hidden; }
 [data-mode="scrub"] .product-panel[data-visible] { visibility: visible; }
 [data-mode="scrub"] .product-panel[data-visible] :is([data-word], [data-can]) { will-change: transform, opacity; }

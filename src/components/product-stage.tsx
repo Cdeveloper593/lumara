@@ -144,6 +144,8 @@ export default function ProductStage() {
             <div className="colour-layer" data-field-layer />
             <div className="colour-layer" data-field-layer />
           </div>
+          <div className="edge-strip edge-strip-top" data-edge-strip aria-hidden="true" />
+          <div className="edge-strip edge-strip-bottom" data-edge-strip aria-hidden="true" />
           <StageChrome />
           {products.map((product, index) => <ProductPanel key={product.slug} product={product} index={index} modelsEnabled={modelsEnabled} onAdd={showDemo} />)}
         </div>
