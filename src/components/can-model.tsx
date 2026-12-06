@@ -55,6 +55,8 @@ function attachModel(mount: HTMLDivElement, track: HTMLElement, panel: HTMLEleme
   let renderer: THREE.WebGLRenderer | undefined;
   let environment: THREE.WebGLRenderTarget | undefined;
   let frustumHeight = 0;
+  let trackTop = 0;
+  let trackDistance = 1;
   let needsSize = true;
   let lastPosition = NaN;
   let frame = 0;
@@ -126,8 +128,7 @@ function attachModel(mount: HTMLDivElement, track: HTMLElement, panel: HTMLEleme
 
   function paint() {
     frame = 0;
-    const distance = Math.max(1, track.offsetHeight - window.innerHeight);
-    const position = THREE.MathUtils.clamp(-track.getBoundingClientRect().top / distance, 0, 1) * (collection.products.length - 1);
+    const position = THREE.MathUtils.clamp((window.scrollY - trackTop) / trackDistance, 0, 1) * (collection.products.length - 1);
     if (Math.abs(position - index) > 1.6) return;
     try {
       if (!renderer) init();
@@ -162,7 +163,13 @@ function attachModel(mount: HTMLDivElement, track: HTMLElement, panel: HTMLEleme
     if (!stopped && !frame) frame = window.requestAnimationFrame(paint);
   }
 
+  function measureTrack() {
+    trackTop = track.getBoundingClientRect().top + window.scrollY;
+    trackDistance = Math.max(1, track.offsetHeight - window.innerHeight);
+  }
+
   function resize() {
+    measureTrack();
     needsSize = true;
     schedule();
   }
@@ -204,6 +211,8 @@ function attachModel(mount: HTMLDivElement, track: HTMLElement, panel: HTMLEleme
   proximity.observe(track);
   visibility.observe(panel, { attributes: true, attributeFilter: ["data-visible"] });
   size.observe(mount);
+  size.observe(track);
+  measureTrack();
   schedule();
   return stop;
 }

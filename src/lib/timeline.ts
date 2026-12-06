@@ -23,6 +23,7 @@ function lerpHex(from: string, to: string, amount: number) {
 function getLayer(panel: HTMLElement) {
   return {
     panel,
+    shown: false,
     word: panel.querySelector<HTMLElement>("[data-word]")!,
     can: panel.querySelector<HTMLElement>("[data-can]")!,
     copyLeft: panel.querySelector<HTMLElement>('[data-copy][data-side="left"]')!,
@@ -65,9 +66,12 @@ function paintLayer(layer: ReturnType<typeof getLayer>, incoming: boolean, phase
 export function attachTimeline(track: HTMLElement) {
   const stage = track.querySelector<HTMLElement>("[data-stage]")!;
   const field = track.querySelector<HTMLElement>("[data-field]")!;
+  const fieldLayers = Array.from(field.querySelectorAll<HTMLElement>("[data-field-layer]"));
+  const fieldProducts = [-1, -1];
   const markers = Array.from(track.querySelectorAll<HTMLElement>("[data-marker]"));
   const layers = Array.from(track.querySelectorAll<HTMLElement>("[data-panel]"), getLayer);
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let baseField = -1;
   let active = -1;
   let previous = NaN;
   let request = 0;
@@ -79,6 +83,15 @@ export function attachTimeline(track: HTMLElement) {
   let stops: number[] = [];
   let lastPublishedColour = "";
   let themeMeta: HTMLMetaElement | null = null;
+
+  function assignFieldProduct(layerIndex: number, productIndex: number) {
+    if (fieldProducts[layerIndex] === productIndex) return;
+    const { style } = fieldLayers[layerIndex];
+    const { deep, base } = products[productIndex];
+    style.setProperty("--deep", deep);
+    style.setProperty("--base", base);
+    fieldProducts[layerIndex] = productIndex;
+  }
 
   function publishChrome(colour: string) {
     if (colour === lastPublishedColour) return;
@@ -135,14 +148,27 @@ export function attachTimeline(track: HTMLElement) {
     const local = position - left;
     const phase = range(local, 0.14, 0.86);
     const deep = lerpHex(products[left].deep, products[right].deep, local);
-    field.style.setProperty("--deep", deep);
-    field.style.setProperty("--base", lerpHex(products[left].base, products[right].base, local));
+    const base = fieldProducts[baseField] === left ? baseField : Math.max(0, fieldProducts.indexOf(left));
+    const front = 1 - base;
+    assignFieldProduct(base, left);
+    assignFieldProduct(front, right);
+    if (base !== baseField) {
+      fieldLayers[base].style.opacity = "1";
+      fieldLayers[base].style.zIndex = "0";
+      fieldLayers[front].style.zIndex = "1";
+      baseField = base;
+    }
+    fieldLayers[front].style.opacity = String(local);
     publishChrome(deep);
     layers.forEach((layer, index) => {
       const outgoing = index === left && phase < 1;
       const incoming = index === right && phase > 0;
-      layer.panel.toggleAttribute("data-visible", outgoing || incoming);
-      if (outgoing || incoming) paintLayer(layer, incoming, phase, width, height);
+      const shown = outgoing || incoming;
+      if (shown !== layer.shown) {
+        layer.panel.toggleAttribute("data-visible", shown);
+        layer.shown = shown;
+      }
+      if (shown) paintLayer(layer, incoming, phase, width, height);
     });
   }
 
@@ -156,9 +182,16 @@ export function attachTimeline(track: HTMLElement) {
   }
 
   function resetLayers() {
-    layers.forEach(({ panel, word, can, copyLeft, copyRight, lines }) => {
+    fieldLayers.forEach((layer, index) => {
+      for (const property of ["opacity", "z-index", "--deep", "--base"]) layer.style.removeProperty(property);
+      fieldProducts[index] = -1;
+    });
+    baseField = -1;
+    layers.forEach((layer) => {
+      const { panel, word, can, copyLeft, copyRight, lines } = layer;
       panel.inert = false;
       panel.removeAttribute("data-visible");
+      layer.shown = false;
       panel.removeAttribute("data-active");
       for (const element of [word, can, copyLeft, copyRight, ...lines]) {
         element.style.removeProperty("transform");

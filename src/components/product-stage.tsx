@@ -140,7 +140,10 @@ export default function ProductStage() {
           <span key={slug} id={slug} data-marker aria-hidden="true" style={{ top: `${100 * index / products.length}%` }} />
         ))}
         <div className="stage" data-stage>
-          <div className="colour-field" data-field aria-hidden="true" />
+          <div className="colour-field" data-field aria-hidden="true">
+            <div className="colour-layer" data-field-layer />
+            <div className="colour-layer" data-field-layer />
+          </div>
           <StageChrome />
           {products.map((product, index) => <ProductPanel key={product.slug} product={product} index={index} modelsEnabled={modelsEnabled} onAdd={showDemo} />)}
         </div>

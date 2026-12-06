@@ -32,18 +32,20 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .collection { position: relative; color: var(--paper); }
 [data-marker] { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
 .stage { position: relative; display: flow-root; isolation: isolate; }
-.product-panel, .colour-field {
+.product-panel, .colour-layer {
   background-color: var(--deep);
   background-image: linear-gradient(100deg, rgb(24 4 12 / 0.24), transparent 57%),
     radial-gradient(ellipse 87% 110% at 50% 50%, var(--base) 2%, var(--deep) 96%);
 }
 .colour-field { display: none; position: absolute; inset: 0; --deep: #6d0a18; --base: #a31621; }
+.colour-layer { position: absolute; inset: 0; }
 .product-panel { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: var(--screen); overflow: clip; }
 .collection[data-mode="scrub"] { height: calc(var(--screen) * var(--count)); }
 [data-mode="scrub"] .stage { position: sticky; top: 0; height: var(--screen); overflow: clip; }
 [data-mode="scrub"] .colour-field { display: block; }
 [data-mode="scrub"] .product-panel { position: absolute; inset: 0; min-height: 0; isolation: auto; background: none; visibility: hidden; }
 [data-mode="scrub"] .product-panel[data-visible] { visibility: visible; }
+[data-mode="scrub"] .product-panel[data-visible] :is([data-word], [data-can]) { will-change: transform, opacity; }
 [data-mode="list"] [data-copy], [data-mode="list"] [data-can] { transition: opacity 160ms linear; }
 [data-mode="list"] .product-panel:not([data-active]) :is([data-copy], [data-can]) { opacity: 0.88; }
 
@@ -120,7 +122,7 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 
 @media (max-width: 53rem) and (max-aspect-ratio: 6/5) {
   :root { --edge: clamp(1.2rem, 5.4vw, 2.65rem); --inset-top: max(1.05rem, env(safe-area-inset-top)); --inset-bottom: max(0.85rem, env(safe-area-inset-bottom)); }
-  .product-panel, .colour-field {
+  .product-panel, .colour-layer {
     background-image: linear-gradient(0deg, rgb(24 4 12 / 0.26), transparent 59%),
       radial-gradient(ellipse 112% 82% at 50% 50%, var(--base) 0%, var(--deep) 96%);
   }
