@@ -64,7 +64,6 @@ export function attachTimeline(track: HTMLElement) {
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   let baseField = -1;
   let active = -1;
-  let chromeArmed = false; // first activation must NOT republish a flavour colour: hosts that sample chrome after hydration would override the white load tint with the landing flavour (diagnosed 2026-12-08)
   let lastFragmentSegment = -1;
   let previous = NaN;
   let request = 0;
@@ -82,15 +81,6 @@ export function attachTimeline(track: HTMLElement) {
     style.setProperty("--deep", deep);
     style.setProperty("--base", base);
     fieldProducts[layerIndex] = productIndex;
-  }
-
-  function replaceThemeMeta(colour: string) {
-    const next = document.createElement("meta");
-    next.name = "theme-color";
-    next.content = colour;
-    const current = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (current) current.replaceWith(next);
-    else document.head.appendChild(next);
   }
 
   function syncFragment(slug: string) {
@@ -147,13 +137,10 @@ export function attachTimeline(track: HTMLElement) {
     const selected = Math.round(position);
     if (selected !== active) {
       active = selected;
-      if (chromeArmed) {
-        replaceThemeMeta(products[active].deep);
-        document.documentElement.style.backgroundColor = products[active].deep;
-        document.body.style.backgroundColor = products[active].deep;
-      } else {
-        chromeArmed = true;
-      }
+      // Chrome signals (theme-color, root backgrounds) are NEVER republished per
+      // flavour: the frame colour is fixed white at load (see publishChrome and
+      // the load veil in globals.css). Hosts sample once at load; per-flavour
+      // republication only ever re-armed the landing flavour's colour.
       syncSegmentExtras(active);
       if (lastFragmentSegment !== -1 && lastFragmentSegment !== active) syncFragment(products[active].slug);
       lastFragmentSegment = active;
@@ -230,6 +217,8 @@ export function attachTimeline(track: HTMLElement) {
 
   publishChrome();
   syncSegmentExtras(0);
+  for (const strip of edgeStrips) strip.style.backgroundColor = CHROME_COLOUR; // strips sit at the exact viewport edges a load-time sampler reads; start white, segment changes recolour them
+  const veilTimer = window.setTimeout(() => { track.dataset.edgesLive = ""; }, 1400); // load veil (globals.css) keeps the field's rendered edges white until any load-time sample is surely taken, then fades
   if (!window.location.hash) syncFragment(products[0].slug);
   setMode();
   const observer = new ResizeObserver(resize);
@@ -242,6 +231,8 @@ export function attachTimeline(track: HTMLElement) {
 
   return () => {
     window.cancelAnimationFrame(request);
+    window.clearTimeout(veilTimer);
+    delete track.dataset.edgesLive;
     observer.disconnect();
     window.removeEventListener("scroll", schedule);
     window.removeEventListener("resize", resize);

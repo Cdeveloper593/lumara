@@ -49,6 +49,23 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .collection[data-mode="scrub"] { height: calc(var(--screen) * var(--count)); }
 [data-mode="scrub"] .stage { position: sticky; top: 0; height: var(--screen); overflow: clip; overflow-clip-margin: calc(var(--screen) * 0.14); }
 [data-mode="scrub"] .colour-field { display: block; inset: calc(var(--screen) * -0.14) 0; }
+/* Load veil: until JS marks the collection data-edges-live (~1.4s after attach),
+   the field's rendered edge zones — the extension bands past the screen edges and
+   the gradient's deep edge stops — are white, so a host that tints its frame from
+   the page's rendered edges at load samples white, not the landing flavour.
+   The frame sample is load-time only, so the veil then fades and live edges are
+   pure flavour for the whole scroll. */
+[data-mode="scrub"] .colour-field::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to bottom, #fff 0 10.9%, transparent 10.9%, transparent 89.1%, #fff 89.1% 100%),
+    linear-gradient(to bottom, #fff 0 12%, transparent 26%, transparent 74%, #fff 88% 100%);
+  background-size: 100% 100%, 100% 78.125%;
+  background-position: 50% 50%, 50% 50%;
+  background-repeat: no-repeat;
+  opacity: 1; transition: opacity 600ms ease;
+}
+.collection[data-mode="scrub"][data-edges-live] .colour-field::after { opacity: 0; }
 .edge-strip { display: none; position: fixed; left: 0; right: 0; height: 6px; z-index: 2; pointer-events: none; background-color: #ffffff; }
 .edge-strip-top { top: 0; }
 .edge-strip-bottom { bottom: 0; }
