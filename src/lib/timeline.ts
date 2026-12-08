@@ -64,6 +64,7 @@ export function attachTimeline(track: HTMLElement) {
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   let baseField = -1;
   let active = -1;
+  let chromeArmed = false; // first activation must NOT republish a flavour colour: hosts that sample chrome after hydration would override the white load tint with the landing flavour (diagnosed 2026-12-08)
   let lastFragmentSegment = -1;
   let previous = NaN;
   let request = 0;
@@ -146,9 +147,13 @@ export function attachTimeline(track: HTMLElement) {
     const selected = Math.round(position);
     if (selected !== active) {
       active = selected;
-      replaceThemeMeta(products[active].deep);
-      document.documentElement.style.backgroundColor = products[active].deep;
-      document.body.style.backgroundColor = products[active].deep;
+      if (chromeArmed) {
+        replaceThemeMeta(products[active].deep);
+        document.documentElement.style.backgroundColor = products[active].deep;
+        document.body.style.backgroundColor = products[active].deep;
+      } else {
+        chromeArmed = true;
+      }
       syncSegmentExtras(active);
       if (lastFragmentSegment !== -1 && lastFragmentSegment !== active) syncFragment(products[active].slug);
       lastFragmentSegment = active;
