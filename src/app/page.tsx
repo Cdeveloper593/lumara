@@ -26,6 +26,7 @@ export default function Home() {
           </ol>
         </nav>
       </footer>
+      <div className="end-cap" aria-hidden="true" />
     </>
   );
 }

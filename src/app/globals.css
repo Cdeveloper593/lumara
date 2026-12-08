@@ -65,6 +65,10 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .colour-field::after, .edge-strip::after { transition: opacity 600ms ease; }
 [data-edges-live] .colour-field::after { opacity: 0; }
 [data-edges-live] .edge-strip::after { background-color: var(--strip-colour); opacity: 1; }
+/* Bottom strip stays white permanently: the host's bottom bar samples the
+   document end / bottom edge separately from the top, so it must never
+   pick up a flavour colour (it froze on Azure blue while on Crimson). */
+[data-edges-live] .edge-strip-bottom::after { opacity: 0; }
 [data-mode="list"][data-edges-live] .edge-strip { display: none; }
 .collection:not([data-edges-live]) .edge-strip { z-index: 5; }
 .collection:not([data-edges-live]) .chrome { color: var(--ink); }
@@ -122,7 +126,8 @@ body:has(.collection:not([data-edges-live])) .footer { background-color: #fff; }
 .demo-toast[data-open] { opacity: 1; }
 .demo-toast[data-instant] { transition: none; }
 
-.footer { padding: clamp(2rem, 4vw, 4rem) var(--right) clamp(2rem, 4vw, 4rem) var(--left); background: var(--paper); }
+.footer { padding: clamp(2rem, 4vw, 4rem) var(--right) clamp(2rem, 4vw, 4rem) var(--left); background: #fff; min-height: 58vh; align-content: start; }
+.end-cap { height: 42vh; background: #fff; }
 .footer:focus-visible { outline-offset: -4px; }
 .footer-brand { gap: 0.4em; font-size: 1.2rem; }
 .tagline { margin-top: 0.75rem; font: 400 clamp(1.85rem, 3vw, 3.5rem)/1.05 var(--serif); letter-spacing: -0.05em; }
