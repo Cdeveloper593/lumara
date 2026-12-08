@@ -1,7 +1,7 @@
 import collection from "@/data/collection.json";
 
 const { products } = collection;
-const CHROME_COLOUR = products[0].deep;
+const CHROME_COLOUR = "#221812"; // neutral dark frame tint (user-approved 2026-12-08): hosts that sample theme colour once at load keep this instead of a flavour colour; per-flavour updates still publish on segment change for hosts that follow live
 const last = products.length - 1;
 const lineOffsets = [0, 0.025, 0.055, 0.095, 0.12, 0.14];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
