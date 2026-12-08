@@ -1,7 +1,7 @@
 import collection from "@/data/collection.json";
 
 const { products } = collection;
-const CHROME_COLOUR = "#ffffff"; // white frame tint (user switched from neutral dark 2026-12-08): hosts that sample theme colour once at load keep white; per-flavour updates still publish on segment change for hosts that follow live
+const CHROME_COLOUR = "#ffffff";
 const last = products.length - 1;
 const lineOffsets = [0, 0.025, 0.055, 0.095, 0.12, 0.14];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -93,7 +93,7 @@ export function attachTimeline(track: HTMLElement) {
 
   function syncSegmentExtras(index: number) {
     document.title = `LUMARA — ${products[index].name}`;
-    for (const strip of edgeStrips) strip.style.backgroundColor = products[index].deep;
+    for (const strip of edgeStrips) strip.style.setProperty("--strip-colour", products[index].deep);
   }
 
   function publishChrome() {
@@ -137,10 +137,6 @@ export function attachTimeline(track: HTMLElement) {
     const selected = Math.round(position);
     if (selected !== active) {
       active = selected;
-      // Chrome signals (theme-color, root backgrounds) are NEVER republished per
-      // flavour: the frame colour is fixed white at load (see publishChrome and
-      // the load veil in globals.css). Hosts sample once at load; per-flavour
-      // republication only ever re-armed the landing flavour's colour.
       syncSegmentExtras(active);
       if (lastFragmentSegment !== -1 && lastFragmentSegment !== active) syncFragment(products[active].slug);
       lastFragmentSegment = active;
@@ -216,9 +212,12 @@ export function attachTimeline(track: HTMLElement) {
   }
 
   publishChrome();
-  syncSegmentExtras(0);
-  for (const strip of edgeStrips) strip.style.backgroundColor = CHROME_COLOUR; // strips sit at the exact viewport edges a load-time sampler reads; start white, segment changes recolour them
-  const veilTimer = window.setTimeout(() => { track.dataset.edgesLive = ""; }, 1400); // load veil (globals.css) keeps the field's rendered edges white until any load-time sample is surely taken, then fades
+  let veilTimer: number | undefined;
+  function releaseEdgesAfterLoad() {
+    veilTimer = window.setTimeout(() => { track.dataset.edgesLive = ""; }, 1400);
+  }
+  if (document.readyState === "complete") releaseEdgesAfterLoad();
+  else window.addEventListener("load", releaseEdgesAfterLoad, { once: true });
   if (!window.location.hash) syncFragment(products[0].slug);
   setMode();
   const observer = new ResizeObserver(resize);
@@ -231,6 +230,7 @@ export function attachTimeline(track: HTMLElement) {
 
   return () => {
     window.cancelAnimationFrame(request);
+    window.removeEventListener("load", releaseEdgesAfterLoad);
     window.clearTimeout(veilTimer);
     delete track.dataset.edgesLive;
     observer.disconnect();
