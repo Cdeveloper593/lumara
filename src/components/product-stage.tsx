@@ -112,7 +112,7 @@ function ProductPanel({ product, index, modelsEnabled, onAdd }: {
   );
 }
 
-export default function ProductStage() {
+export default function ProductStage({ serving = "desktop" }: { serving?: "desktop" | "mobile" } = {}) {
   const track = useRef<HTMLElement>(null);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [toast, setToast] = useState({ open: false, instant: false, announcement: 0 });
@@ -120,7 +120,7 @@ export default function ProductStage() {
 
   useEffect(() => {
     if (!track.current) return;
-    const detachTimeline = attachTimeline(track.current);
+    const detachTimeline = attachTimeline(track.current, { forceList: serving === "mobile" });
     const detachFocus = attachFlavourFocus(track.current);
     return () => { detachFocus(); detachTimeline(); };
   }, []);
@@ -135,7 +135,7 @@ export default function ProductStage() {
 
   return (
     <>
-      <section ref={track} className="collection" aria-label="Botanical soda collection" style={{ "--count": products.length } as CSSProperties}>
+      <section ref={track} className="collection" data-serving={serving} aria-label="Botanical soda collection" style={{ "--count": products.length } as CSSProperties}>
         {products.map(({ slug }, index) => (
           <span key={slug} id={slug} data-marker aria-hidden="true" style={{ top: `${100 * index / products.length}%` }} />
         ))}
@@ -144,8 +144,6 @@ export default function ProductStage() {
             <div className="colour-layer" data-field-layer />
             <div className="colour-layer" data-field-layer />
           </div>
-          <div className="edge-strip edge-strip-top" data-edge-strip aria-hidden="true" />
-          <div className="edge-strip edge-strip-bottom" data-edge-strip aria-hidden="true" />
           <StageChrome />
           {products.map((product, index) => <ProductPanel key={product.slug} product={product} index={index} modelsEnabled={modelsEnabled} onAdd={showDemo} />)}
         </div>

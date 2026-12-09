@@ -53,15 +53,15 @@ function paintLayer(layer: ReturnType<typeof getLayer>, incoming: boolean, phase
   });
 }
 
-export function attachTimeline(track: HTMLElement) {
+export function attachTimeline(track: HTMLElement, options: { forceList?: boolean } = {}) {
   const stage = track.querySelector<HTMLElement>("[data-stage]")!;
   const field = track.querySelector<HTMLElement>("[data-field]")!;
   const fieldLayers = Array.from(field.querySelectorAll<HTMLElement>("[data-field-layer]"));
   const fieldProducts = [-1, -1];
   const markers = Array.from(track.querySelectorAll<HTMLElement>("[data-marker]"));
   const layers = Array.from(track.querySelectorAll<HTMLElement>("[data-panel]"), getLayer);
-  const edgeStrips = Array.from(track.querySelectorAll<HTMLElement>("[data-edge-strip]"));
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const listMode = () => Boolean(options.forceList) || preference.matches;
   let baseField = -1;
   let active = -1;
   let lastFragmentSegment = -1;
@@ -93,7 +93,6 @@ export function attachTimeline(track: HTMLElement) {
 
   function syncSegmentExtras(index: number) {
     document.title = `LUMARA — ${products[index].name}`;
-    for (const strip of edgeStrips) strip.style.setProperty("--strip-colour", products[index].deep);
   }
 
   function publishChrome() {
@@ -115,7 +114,7 @@ export function attachTimeline(track: HTMLElement) {
     distance = Math.max(1, track.offsetHeight - height);
     stops = layers.map(({ panel }) => panel.offsetTop);
     markers.forEach((marker, index) => {
-      marker.style.top = preference.matches ? `${stops[index]}px` : `${(index / products.length) * 100}%`;
+      marker.style.top = listMode() ? `${stops[index]}px` : `${(index / products.length) * 100}%`;
     });
     needsMeasure = false;
     previous = NaN;
@@ -126,7 +125,7 @@ export function attachTimeline(track: HTMLElement) {
     if (needsMeasure) measure();
     const offset = window.scrollY - top;
     let position = clamp(offset / distance) * last;
-    if (preference.matches) {
+    if (listMode()) {
       let chapter = last;
       while (chapter > 0 && stops[chapter] > offset) chapter--;
       position = chapter === last ? last : chapter + range(offset, stops[chapter], stops[chapter + 1]);
@@ -142,10 +141,10 @@ export function attachTimeline(track: HTMLElement) {
       lastFragmentSegment = active;
       layers.forEach(({ panel }, index) => {
         panel.toggleAttribute("data-active", index === active);
-        panel.inert = !preference.matches && index !== active;
+        panel.inert = !listMode() && index !== active;
       });
     }
-    if (preference.matches) return;
+    if (listMode()) return;
 
     const left = Math.floor(position);
     const right = Math.min(left + 1, last);
@@ -205,19 +204,13 @@ export function attachTimeline(track: HTMLElement) {
   function setMode() {
     window.cancelAnimationFrame(request);
     resetLayers();
-    track.dataset.mode = preference.matches ? "list" : "scrub";
+    track.dataset.mode = listMode() ? "list" : "scrub";
     active = -1;
     needsMeasure = true;
     paint();
   }
 
   publishChrome();
-  let veilTimer: number | undefined;
-  function releaseEdgesAfterLoad() {
-    veilTimer = window.setTimeout(() => { track.dataset.edgesLive = ""; }, 1400);
-  }
-  if (document.readyState === "complete") releaseEdgesAfterLoad();
-  else window.addEventListener("load", releaseEdgesAfterLoad, { once: true });
   if (!window.location.hash) syncFragment(products[0].slug);
   setMode();
   const observer = new ResizeObserver(resize);
@@ -230,9 +223,6 @@ export function attachTimeline(track: HTMLElement) {
 
   return () => {
     window.cancelAnimationFrame(request);
-    window.removeEventListener("load", releaseEdgesAfterLoad);
-    window.clearTimeout(veilTimer);
-    delete track.dataset.edgesLive;
     observer.disconnect();
     window.removeEventListener("scroll", schedule);
     window.removeEventListener("resize", resize);
